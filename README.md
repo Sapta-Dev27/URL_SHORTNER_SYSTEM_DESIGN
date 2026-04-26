@@ -199,8 +199,207 @@ GET /api/url/visited/stats
 - Created_at → timestamp  
 
 ---
+------------------------------------------------------------
 
-# 🚀 Final Note
+## 📊 5) Capacity Estimation
+
+### 🔹 a) Traffic Estimation
+
+Lets say **10M+ users** hit the server every month.  
+Hence:
+
+```
+10 Million / 30 days ≈ 3 lakh+ users daily
+```
+
+Hence our server should be capable of handling **3 lakh+ user requests per day**.
+
+To be precise:
+
+```
+3 lakh users / (24 * 60 * 60)
+= 300000 / 86400
+≈ 4 users / second
+```
+
+👉 **HENCE OUR SERVER SHOULD BE CAPABLE OF HANDLING 4 USERS PER SECOND**
+
+---
+
+### 🔹 b) Storage Estimation
+
+Lets calculate the storage for each URL hit:
+
+- 1 URL → 500 bytes (LONG URL)  
+- Metadata → 100 bytes (ShortURLid, expiresAt, createdAt, userId)
+
+```
+Total per URL = 500 + 100 = 600 bytes
+```
+
+---
+
+#### 📦 Monthly Storage
+
+```
+10 Million URLs → 600 bytes each
+= 6 GB storage per month
+```
+
+---
+
+#### 📦 Yearly Storage
+
+```
+6 GB * 12 months = 72 GB per year
+```
+
+---
+
+### 🔹 c) AWS Cost Estimation
+
+AWS cost for servers should also be calculated.
+
+The machine should be chosen as per the **capacity required**.
+
+## 🚀 6) Caching Techniques
+
+### 🔹 a) REDIS
+REDIS can be used for caching purposes.
+
+---
+
+### 🔹 b) Mechanism
+
+For every URL that is visited **100+ times**, cache it in the cache server.  
+Hence, if visited again, it can be retrieved directly from the cache server.
+
+**Caching Structure:**
+```
+Key   => LONG URL  
+Value => SHORT URL  
+TTL   => 24 hours  
+```
+
+---
+
+### 🔹 c) Fallback Mechanism
+
+If not present in the cache:
+- Server will look into the DB  
+- Retrieve data from DB  
+- Store it again in the cache server for future references  
+
+------------------------------------------------------------
+
+## ⚡ 7) Scalability of the system
+
+### 🔹 Horizontal Scaling
+
+Horizontal Scaling is important as it manages the load of **10M+ users/month** on the server.  
+It can be managed using AWS.
+
+---
+
+### 🧠 System Architecture
+
+<img width="1535" height="581" alt="image" src="https://github.com/user-attachments/assets/f43eebd0-98a5-4b13-8447-3d9e73371d4f" />
+
+
+------------------------------------------------------------
+
+## 🗂️ 8) Database Sharding
+
+Database sharding can also be done so that the load on every DB server is equally distributed.
+
+Sharding can be done in such a way that every type of a LONG URL is redirected to a particular DB shard.
+
+```
+Short URL Routing:
+
+'A' - 'M' => DB Shard - 2  
+'N' - 'Z' => DB Shard - 3  
+'0' - '9' => DB Shard - 1  
+```
+
+Hence, every URL (shortID) request would be redirected to a particular shard based on the type of the SHORT URL.
+
+------------------------------------------------------------
+
+## 🧩 9) Database Scaling
+
+Master-Slave architecture should be used.
+
+- READ operations → Slave nodes  
+- WRITE operations → Master node  
+
+The master node replicates data to all slave nodes.
+
+**Failover Handling:**
+- If MASTER node goes down  
+- Any SLAVE node becomes the new MASTER  
+
+------------------------------------------------------------
+
+## 🔐 10) Rate Limiting and Security
+
+### 🔹 a) RATE LIMITING
+
+Various rate limiting algorithms can be applied:
+- LEAKY BUCKET ALGORITHM  
+- TOKEN BUCKET ALGORITHM  
+
+Users are given tokens and can use a limited number within a time window.
+
+If they exceed:
+👉 TOKEN DEFICIENCY occurs due to the rate limiter.
+
+```
+Example:
+1 token / sec  
+10 tokens / min  
+→ Max 10 requests per minute
+```
+
+---
+
+### 🔹 b) URL Validation
+
+Can be implemented in frontend:
+- LONG URL should start with:
+  - `https://`
+  - `http://`
+
+---
+
+### 🔹 c) CAPTCHA VALIDATION
+
+Used during:
+- Register  
+- Login  
+
+---
+
+### 🔹 d) DB Fallout
+
+A DB fallout is another DB server placed in a different geographical location.
+
+- Updates are synced periodically  
+- Used when all DB nodes fail  
+
+---
+
+### 🔹 e) SERVER Fallout
+
+Microservices architecture ensures:
+- No Single Point of Failure  
+
+If any server fails:
+- Horizontal scaling routes requests to other servers  
+
+------------------------------------------------------------
+
+## 🚀 Final Note
 
 - Avoid collision  
 - Ensure scalability  
@@ -210,5 +409,6 @@ GET /api/url/visited/stats
 
 ---
 
-# 👨‍💻 Author
-Saptarshi Paul
+## 👨‍💻 Author
+
+**Saptarshi Paul**
